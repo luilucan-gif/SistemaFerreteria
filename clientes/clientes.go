@@ -3,6 +3,13 @@ package clientes
 import (
 	"errors"
 	"strings"
+	"sync"
+)
+
+// Errores que permiten identificar problemas al gestionar clientes.
+var (
+	ErrClienteExistente    = errors.New("el cliente ya existe")
+	ErrClienteNoEncontrado = errors.New("cliente no encontrado")
 )
 
 // Cliente representa un cliente de la ferretería.
@@ -12,11 +19,9 @@ type Cliente struct {
 	correo string
 }
 
-// clientesRegistrados almacena los clientes por su ID.
-var clientesRegistrados = make(map[int]*Cliente)
-
-// NewCliente crea un cliente validando sus datos.
+// NewCliente crea un cliente y valida sus datos.
 func NewCliente(id int, nombre string, correo string) (*Cliente, error) {
+
 	if id <= 0 {
 		return nil, errors.New("el ID debe ser positivo")
 	}
@@ -46,13 +51,14 @@ func (c *Cliente) Nombre() string {
 	return c.nombre
 }
 
-// Correo devuelve el correo del cliente.
+// Correo devuelve el correo electrónico.
 func (c *Cliente) Correo() string {
 	return c.correo
 }
 
 // SetNombre modifica el nombre después de validarlo.
 func (c *Cliente) SetNombre(nuevoNombre string) error {
+
 	if strings.TrimSpace(nuevoNombre) == "" {
 		return errors.New("el nombre no puede estar vacío")
 	}
@@ -63,6 +69,7 @@ func (c *Cliente) SetNombre(nuevoNombre string) error {
 
 // SetCorreo modifica el correo después de validarlo.
 func (c *Cliente) SetCorreo(nuevoCorreo string) error {
+
 	if !strings.Contains(nuevoCorreo, "@") {
 		return errors.New("correo electrónico no válido")
 	}
@@ -71,28 +78,66 @@ func (c *Cliente) SetCorreo(nuevoCorreo string) error {
 	return nil
 }
 
-// RegistrarCliente registra un cliente nuevo.
-func RegistrarCliente(id int, nombre string, correo string) error {
-	if _, existe := clientesRegistrados[id]; existe {
-		return errors.New("el cliente ya existe")
+// GestorClientes administra los clientes de la ferretería.
+// Contiene el almacenamiento y la protección de concurrencia.
+type GestorClientes struct {
+	mu       sync.RWMutex
+	clientes map[int]*Cliente
+}
+
+// NewGestorClientes crea un gestor con un mapa inicializado.
+func NewGestorClientes() *GestorClientes {
+
+	return &GestorClientes{
+		clientes: make(map[int]*Cliente),
+	}
+}
+
+// RegistrarCliente agrega un cliente mediante el gestor.
+func (g *GestorClientes) RegistrarCliente(
+	id int,
+	nombre string,
+	correo string,
+) error {
+
+	// Bloquear el almacenamiento durante el registro.
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Evitar identificadores duplicados.
+	if _, existe := g.clientes[id]; existe {
+		return ErrClienteExistente
 	}
 
+	// Construir y validar el nuevo cliente.
 	cliente, err := NewCliente(id, nombre, correo)
+
 	if err != nil {
 		return err
 	}
 
-	clientesRegistrados[id] = cliente
+	// Guardar el cliente en el mapa del gestor.
+	g.clientes[id] = cliente
+
 	return nil
 }
 
-// ConsultarCliente busca un cliente por su ID.
-func ConsultarCliente(id int) (string, string, error) {
-	cliente, existe := clientesRegistrados[id]
+// ConsultarCliente busca un cliente por su identificador.
+func (g *GestorClientes) ConsultarCliente(
+	id int,
+) (string, string, error) {
+
+	// Permitir consultas simultáneas de forma segura.
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
+	// Buscar el cliente registrado.
+	cliente, existe := g.clientes[id]
 
 	if !existe {
-		return "", "", errors.New("cliente no encontrado")
+		return "", "", ErrClienteNoEncontrado
 	}
 
+	// Devolver nombre y correo.
 	return cliente.Nombre(), cliente.Correo(), nil
 }

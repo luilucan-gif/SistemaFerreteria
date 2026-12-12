@@ -1,6 +1,8 @@
 # Sistema de Gestión de Comercio Electrónico para una Ferretería
 
-## Aprendizaje Autónomo 2 — Programación Orientada a Objetos (Go)
+## 1. Información académica
+
+**Estudiante:** Luis Andrés Lucas Reina
 
 **Universidad:** Universidad Internacional del Ecuador (UIDE)
 
@@ -8,152 +10,391 @@
 
 **Asignatura:** Programación Orientada a Objetos (Go)
 
-**Estudiante:** Luis Andrés Lucas Reina
+**Actividad:** Evaluación en Contacto con el Docente - Generación de Servicios Web del Sistema
 
-## 1. Descripción del proyecto
+**Modalidad:** Individual
 
-El presente proyecto consiste en el desarrollo de un Sistema de Gestión de Comercio Electrónico para una Ferretería, utilizando el lenguaje de programación Go (Golang).
+**Fecha:** 13 de diciembre de 2026
 
-El sistema permite realizar operaciones básicas relacionadas con productos, clientes y pedidos, aplicando conceptos de programación orientada a objetos mediante estructuras, métodos, encapsulación, manejo de errores, interfaces y polimorfismo.
+---
 
-Este proyecto constituye la continuación del Aprendizaje Autónomo 1, en el cual se diseñaron los módulos y se declararon ocho funcionalidades. Durante el Autónomo 2 se implementó su funcionamiento básico.
+## 2. Descripción del proyecto
 
-## 2. Objetivo general
+SistemaFerreteria es una aplicación desarrollada en Go (Golang) que permite administrar productos, clientes y pedidos de una ferretería.
 
-Desarrollar las funcionalidades de un sistema de gestión comercial para una ferretería mediante estructuras y métodos de Go, aplicando encapsulación, estructuras de datos, manejo de errores e interfaces para organizar y procesar información de productos, clientes y pedidos.
+El proyecto implementa servicios web HTTP que reciben y responden información en formato JSON.
 
-## 3. Estructura del proyecto
+Su arquitectura está organizada en paquetes independientes y aplica conceptos de Programación Orientada a Objetos, como encapsulación, estructuras, métodos, interfaces, polimorfismo y manejo de errores.
 
-El sistema está organizado en tres paquetes principales:
+También incorpora mecanismos de sincronización para atender solicitudes concurrentes de manera segura.
 
-| Paquete | Responsabilidad |
-|---|---|
-| `productos` | Registro, consulta y actualización de productos |
-| `clientes` | Registro y consulta de clientes |
-| `pedidos` | Creación de pedidos, cálculo de totales y consultas |
+---
 
-**Archivos principales:**
+## 3. Objetivo general
 
-- `main.go`: programa principal y demostración de las funcionalidades.
-- `go.mod`: configuración del módulo Go.
-- `productos/productos.go`: estructura y operaciones de productos.
-- `clientes/clientes.go`: estructura y operaciones de clientes.
-- `pedidos/pedidos.go`: estructura y operaciones de pedidos.
-- `README.md`: documentación del proyecto.
+Desarrollar una aplicación web para la gestión de productos, clientes y pedidos de una ferretería, utilizando el lenguaje Go, servicios HTTP, intercambio de información JSON y mecanismos de concurrencia.
 
-## 4. Funcionalidades implementadas
+## 4. Objetivos específicos
 
-| N.º | Función | Descripción |
-|---|---|---|
-| 1 | `RegistrarProducto` | Registra un producto nuevo en el catálogo. |
-| 2 | `ConsultarProducto` | Consulta el nombre y precio de un producto. |
-| 3 | `ActualizarStock` | Establece la cantidad disponible de un producto. |
-| 4 | `RegistrarCliente` | Registra la información de un cliente. |
-| 5 | `ConsultarCliente` | Consulta el nombre y correo electrónico de un cliente. |
-| 6 | `CrearPedido` | Registra un pedido asociado a un cliente y un producto existentes. |
-| 7 | `CalcularTotal` | Calcula el valor total de una compra. |
-| 8 | `ConsultarPedido` | Recupera la información de un pedido registrado. |
+- Implementar al menos ocho servicios web HTTP.
+- Administrar productos, clientes y pedidos mediante gestores independientes.
+- Aplicar encapsulación utilizando atributos privados, getters y setters.
+- Implementar validaciones y manejo de errores.
+- Utilizar interfaces para demostrar polimorfismo.
+- Proteger los datos compartidos mediante sync.RWMutex.
+- Implementar pruebas unitarias, HTTP y de concurrencia.
+- Verificar el funcionamiento del sistema mediante el detector de condiciones de carrera de Go.
 
-Las ocho funciones cuentan con implementaciones básicas y fueron comprobadas mediante la ejecución del programa principal.
+---
 
-## 5. Decisiones de diseño
+## 5. Tecnologías utilizadas
 
-### 5.1. Utilización de estructuras (structs)
+- Go (Golang).
+- Visual Studio Code.
+- Git y GitHub.
+- HTTP y JSON.
+- Biblioteca estándar net/http.
+- Biblioteca encoding/json.
+- Biblioteca sync.
+- Biblioteca net/http/httptest.
+- Paquete testing de Go.
+- MSYS2 y GCC para las pruebas con el detector de carreras.
 
-Se utilizaron las estructuras `Producto`, `Cliente` y `Pedido` para representar las entidades principales del sistema.
+---
 
-Cada estructura agrupa los datos necesarios para cumplir una responsabilidad específica. Esta decisión permite mantener el código organizado y facilita futuras modificaciones.
+## 6. Estructura del proyecto
 
-### 5.2. Constructores y métodos
+```text
+SistemaFerreteria/
+│
+├── api/
+│   ├── handlers.go
+│   └── handlers_test.go
+│
+├── clientes/
+│   ├── clientes.go
+│   └── clientes_test.go
+│
+├── productos/
+│   ├── productos.go
+│   └── productos_test.go
+│
+├── pedidos/
+│   ├── pedidos.go
+│   └── pedidos_test.go
+│
+├── cmd/
+│   └── servidor/
+│       └── main.go
+│
+├── main.go
+├── go.mod
+└── README.md
+```
 
-Se implementaron los constructores `NewProducto`, `NewCliente` y `NewPedido` para crear entidades y validar sus datos iniciales.
+### Descripción de los módulos
 
-Los métodos permiten consultar y modificar información perteneciente a cada estructura.
+**clientes:** administra el registro y la consulta de clientes.
 
-### 5.3. Encapsulación
+**productos:** administra el catálogo, los precios y las existencias de productos.
 
-Se aplicó encapsulación mediante campos no exportados, escritos en minúsculas, que no pueden accederse directamente desde otros paquetes.
+**pedidos:** permite crear pedidos, consultar sus detalles y calcular importes.
 
-Para consultar información se utilizan getters, mientras que los setters permiten modificar determinados campos después de validar los valores recibidos.
+**api:** contiene los servicios HTTP que reciben solicitudes y generan respuestas JSON.
 
-Se emplearon receptores puntero en los métodos que modifican información para actualizar el objeto original.
+**cmd/servidor:** contiene el programa encargado de iniciar el servidor web.
 
-### 5.4. Estructuras de datos: maps y slices
+---
 
-Se utilizaron `maps` para almacenar productos, clientes y pedidos mediante claves únicas.
+## 7. Servicios web implementados
 
-Elegí esta estructura porque permite realizar búsquedas por código o identificador sin recorrer secuencialmente todos los registros.
+El sistema cuenta con ocho servicios principales:
 
-Como limitación, los mapas no mantienen un orden fijo de recorrido y actualmente los datos se almacenan únicamente en memoria.
+| N.º | Método | Ruta | Funcionalidad |
+|---|---|---|---|
+| 1 | POST | /productos | Registrar un producto |
+| 2 | GET | /productos/{codigo} | Consultar un producto |
+| 3 | PUT | /productos/{codigo}/stock | Actualizar existencias |
+| 4 | POST | /clientes | Registrar un cliente |
+| 5 | GET | /clientes/{id} | Consultar un cliente |
+| 6 | POST | /pedidos | Crear un pedido |
+| 7 | POST | /pedidos/calcular | Calcular el total de una compra |
+| 8 | GET | /pedidos/{id} | Consultar un pedido |
 
-También se utilizó un `slice` de tipo `[]Describible`, que permite agrupar elementos de diferentes estructuras que implementan la misma interfaz.
+Adicionalmente, se implementó:
 
-### 5.5. Manejo de errores
+**GET /salud:** permite verificar que el servidor se encuentra funcionando.
 
-Se implementaron validaciones para controlar situaciones como:
+---
 
-- Productos y clientes duplicados.
-- Identificadores inválidos.
-- Precios y existencias negativos.
-- Cantidades de compra no válidas.
-- Búsquedas de registros inexistentes.
+## 8. Ejecución del sistema
 
-Se utilizaron `errors.New` para generar errores y `fmt.Errorf` para incorporar información adicional y conservar errores originales mediante `%w`.
+### Requisitos
 
-### 5.6. Interfaces y polimorfismo
+- Tener Go instalado.
+- Tener acceso a una terminal.
+- Ubicarse en la carpeta principal del proyecto.
 
-Se creó la interfaz `Describible`, que declara el método `Descripcion() string`.
+### Iniciar el servidor web
 
-Las estructuras `Producto` y `Pedido` implementan este método, pero generan resultados diferentes.
+Ejecutar:
 
-Mediante un `slice` y un ciclo `for`, el programa recorre los elementos y ejecuta sus respectivos métodos `Descripcion()`.
+```powershell
+go run ./cmd/servidor
+```
 
-Esta implementación demuestra el polimorfismo en Go, ya que diferentes estructuras pueden utilizarse mediante una misma interfaz.
+El servidor se inicia en:
 
-## 6. Ejecución y verificación
+http://localhost:8080
 
-Para comprobar el funcionamiento del sistema se utilizaron los siguientes comandos desde la carpeta principal:
+### Comprobar el funcionamiento
 
-**Compilación:**
+Abrir en el navegador:
 
-`go build ./...`
+http://localhost:8080/salud
 
-**Análisis estático:**
+El servidor responderá con información JSON indicando su estado.
 
-`go vet ./...`
+### Ejecutar la demostración de consola
 
-**Ejecución del programa:**
+El proyecto también conserva un programa principal para demostrar las operaciones de los gestores y el polimorfismo:
 
-`go run .`
+```powershell
+go run .
+```
 
-Los comandos de compilación y análisis finalizaron sin errores.
+Este programa es independiente del servidor web.
 
-Durante la ejecución se comprobaron el registro y consulta de productos y clientes, la creación y consulta de pedidos, el cálculo de compras, las validaciones y el uso de interfaces.
+---
 
-**Ejemplo de resultado:**
+## 9. Ejemplos de solicitudes JSON
 
-- Producto: Martillo
-- Código: P001
-- Precio: $12.50
-- Cantidad: 2
-- Total de la compra: $25.00
+### Registrar un producto
 
-También se comprobaron errores como el registro de clientes duplicados y el ingreso de existencias negativas.
+**POST /productos**
 
-## 7. Limitaciones y mejoras futuras
+```json
+{
+  "codigo": "P001",
+  "nombre": "Martillo",
+  "precio": 12.50
+}
+```
 
-Actualmente, el sistema funciona mediante una aplicación de consola y almacena la información temporalmente en memoria.
+### Actualizar el stock
 
-Los pedidos todavía no verifican ni descuentan automáticamente las existencias del inventario. Tampoco se ha implementado una base de datos ni una interfaz web.
+**PUT /productos/P001/stock**
 
-Como mejoras futuras se propone incorporar persistencia de datos, control completo de inventario, autenticación y una interfaz para gestionar las operaciones comerciales.
+```json
+{
+  "cantidad": 10
+}
+```
 
-## 8. Conclusiones
+### Registrar un cliente
 
-El desarrollo del Aprendizaje Autónomo 2 permitió aplicar los fundamentos de programación orientada a objetos en Go mediante estructuras, constructores, métodos y encapsulación.
+**POST /clientes**
 
-La implementación de las ocho funcionalidades representa un avance significativo respecto al Aprendizaje Autónomo 1.
+```json
+{
+  "id": 1,
+  "nombre": "Ana Perez",
+  "correo": "ana@ejemplo.com"
+}
+```
 
-Además, el manejo de errores y la utilización de interfaces permitieron comprender la importancia de desarrollar código organizado, reutilizable y preparado para futuras ampliaciones.
+### Crear un pedido
 
-Finalmente, las pruebas de compilación y ejecución permitieron verificar el funcionamiento básico del sistema y detectar situaciones inválidas mediante las validaciones implementadas.
+**POST /pedidos**
+
+```json
+{
+  "cliente_id": 1,
+  "codigo_producto": "P001",
+  "cantidad": 2
+}
+```
+
+### Calcular el total
+
+**POST /pedidos/calcular**
+
+```json
+{
+  "precio": 12.50,
+  "cantidad": 3
+}
+```
+
+Respuesta esperada:
+
+```json
+{
+  "total": 37.5
+}
+```
+
+### Consultar un pedido
+
+**GET /pedidos/1**
+
+Ejemplo de respuesta:
+
+```json
+{
+  "id": 1,
+  "cliente_id": 1,
+  "codigo_producto": "P001",
+  "cantidad": 2,
+  "total": 25
+}
+```
+
+---
+
+## 10. Programación Orientada a Objetos
+
+El sistema utiliza estructuras para representar clientes, productos y pedidos.
+
+### Encapsulación
+
+Los atributos internos se mantienen privados mediante identificadores que comienzan con minúscula.
+
+El acceso controlado se realiza mediante métodos getters y setters.
+
+### Constructores
+
+Se implementaron funciones constructoras que verifican la validez de los datos antes de crear las entidades.
+
+### Interfaces y polimorfismo
+
+Se utiliza la interfaz Describible, implementada por las estructuras Producto y Pedido mediante el método Descripcion().
+
+Esto permite utilizar diferentes tipos de entidades a través de una misma interfaz.
+
+### Manejo de errores
+
+Las operaciones validan los datos y devuelven errores cuando corresponde.
+
+Los servicios HTTP utilizan códigos de respuesta apropiados, entre ellos:
+
+- 200: operación o consulta exitosa.
+- 201: registro creado correctamente.
+- 400: datos inválidos.
+- 404: recurso no encontrado.
+- 409: registro duplicado.
+
+---
+
+## 11. Concurrencia
+
+Los gestores utilizan sync.RWMutex para proteger el acceso a sus estructuras de datos compartidas.
+
+Se implementaron pruebas que realizan operaciones simultáneas sobre clientes, productos y pedidos.
+
+La prueba de concurrencia de pedidos ejecuta 20 solicitudes simultáneas y verifica que los pedidos registrados tengan identificadores únicos.
+
+También se utilizó el detector de condiciones de carrera de Go para comprobar el comportamiento concurrente durante las pruebas.
+
+---
+
+## 12. Pruebas automatizadas
+
+El proyecto contiene archivos de prueba para:
+
+- Servicios web HTTP.
+- Validaciones y manejo de errores.
+- Constructores.
+- Getters y setters.
+- Gestores de clientes.
+- Gestores de productos.
+- Gestores de pedidos.
+- Operaciones concurrentes.
+
+### Ejecutar todas las pruebas
+
+Desde la carpeta principal del proyecto:
+
+```powershell
+go test ./... -v
+```
+
+### Ejecutar el detector de condiciones de carrera
+
+```powershell
+go test -race ./... -v
+```
+
+En Windows, esta última prueba requiere CGO y un compilador de C compatible.
+
+### Analizar y compilar el proyecto
+
+```powershell
+go vet ./...
+```
+
+```powershell
+go build ./...
+```
+
+Durante el desarrollo se ejecutaron satisfactoriamente las pruebas automatizadas y las comprobaciones de compilación.
+
+---
+
+## 13. Decisiones técnicas
+
+Se seleccionó Go por su compatibilidad con servicios HTTP, su tipado estático y sus mecanismos de concurrencia.
+
+Se utilizaron paquetes independientes para separar las responsabilidades de clientes, productos y pedidos.
+
+Los gestores centralizan las operaciones sobre los datos y facilitan la encapsulación.
+
+Se empleó JSON como formato de intercambio de información entre los clientes HTTP y el servidor.
+
+Se utilizaron mutex para proteger las estructuras de datos compartidas.
+
+También se implementaron pruebas automatizadas para verificar el comportamiento de los componentes y detectar errores.
+
+---
+
+## 14. Alcance y limitaciones
+
+El sistema permite registrar y consultar productos, administrar clientes, crear pedidos y calcular importes.
+
+Actualmente, la información se almacena en memoria.
+
+Por esta razón, los datos se pierden al reiniciar el servidor.
+
+El proyecto no incluye una base de datos persistente, autenticación de usuarios ni procesamiento de pagos.
+
+La creación de pedidos tampoco descuenta automáticamente el inventario.
+
+Estas funcionalidades podrían incorporarse en futuras versiones.
+
+---
+
+## 15. Resultados y conclusiones
+
+Se desarrolló una aplicación web modular con ocho servicios HTTP que intercambian información mediante JSON.
+
+Las pruebas permitieron comprobar el registro y la consulta de datos, las validaciones, el manejo de errores y las operaciones concurrentes.
+
+El uso de estructuras, métodos, interfaces y encapsulación permitió aplicar los conceptos de Programación Orientada a Objetos estudiados durante la asignatura.
+
+La implementación de sync.RWMutex permitió organizar el acceso concurrente a los datos compartidos.
+
+El desarrollo permitió fortalecer los conocimientos sobre Go, servicios web, pruebas automatizadas y concurrencia.
+
+Como mejora futura se propone implementar persistencia mediante una base de datos y ampliar las funcionalidades comerciales del sistema.
+
+---
+
+## 16. Autor
+
+**Luis Andrés Lucas Reina**
+
+Estudiante de Ingeniería en Inteligencia Artificial.
+
+Universidad Internacional del Ecuador (UIDE).
+
+Proyecto académico desarrollado para la asignatura Programación Orientada a Objetos (Go).

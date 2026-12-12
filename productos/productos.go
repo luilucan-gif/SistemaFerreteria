@@ -1,46 +1,15 @@
 package productos
 
-import "errors"
+import (
+	"errors"
+	"sync"
+)
 
-// catalogo almacena los productos utilizando su código como clave.
-var catalogo = make(map[string]*Producto)
-
-// RegistrarProducto agrega un producto al catálogo.
-func RegistrarProducto(codigo string, nombre string, precio float64) error {
-	if _, existe := catalogo[codigo]; existe {
-		return errors.New("el producto ya existe")
-	}
-
-	producto, err := NewProducto(codigo, nombre, precio, 0)
-	if err != nil {
-		return err
-	}
-
-	catalogo[codigo] = producto
-	return nil
-}
-
-// ConsultarProducto busca un producto mediante su código.
-func ConsultarProducto(codigo string) (string, float64, error) {
-	producto, existe := catalogo[codigo]
-
-	if !existe {
-		return "", 0, errors.New("producto no encontrado")
-	}
-
-	return producto.Nombre(), producto.Precio(), nil
-}
-
-// ActualizarStock establece la nueva cantidad disponible.
-func ActualizarStock(codigo string, cantidad int) error {
-	producto, existe := catalogo[codigo]
-
-	if !existe {
-		return errors.New("producto no encontrado")
-	}
-
-	return producto.SetStock(cantidad)
-}
+// Errores que permiten identificar problemas con los productos.
+var (
+	ErrProductoExistente    = errors.New("el producto ya existe")
+	ErrProductoNoEncontrado = errors.New("producto no encontrado")
+)
 
 // Producto representa un artículo de la ferretería.
 type Producto struct {
@@ -51,7 +20,13 @@ type Producto struct {
 }
 
 // NewProducto crea un producto y valida sus datos.
-func NewProducto(codigo string, nombre string, precio float64, stock int) (*Producto, error) {
+func NewProducto(
+	codigo string,
+	nombre string,
+	precio float64,
+	stock int,
+) (*Producto, error) {
+
 	if codigo == "" || nombre == "" {
 		return nil, errors.New("el código y el nombre son obligatorios")
 	}
@@ -83,13 +58,14 @@ func (p *Producto) Precio() float64 {
 	return p.precio
 }
 
-// Stock devuelve la cantidad disponible.
+// Stock devuelve las existencias disponibles.
 func (p *Producto) Stock() int {
 	return p.stock
 }
 
 // SetPrecio modifica el precio después de validarlo.
 func (p *Producto) SetPrecio(nuevoPrecio float64) error {
+
 	if nuevoPrecio < 0 {
 		return errors.New("el precio no puede ser negativo")
 	}
@@ -100,6 +76,7 @@ func (p *Producto) SetPrecio(nuevoPrecio float64) error {
 
 // SetStock modifica las existencias del producto.
 func (p *Producto) SetStock(nuevoStock int) error {
+
 	if nuevoStock < 0 {
 		return errors.New("el stock no puede ser negativo")
 	}
@@ -111,4 +88,118 @@ func (p *Producto) SetStock(nuevoStock int) error {
 // Descripcion devuelve un resumen del producto.
 func (p *Producto) Descripcion() string {
 	return "Producto: " + p.nombre
+}
+
+// DatosProducto representa la información que devolverá la API.
+// Los campos exportados permiten convertir los datos a JSON.
+type DatosProducto struct {
+	Codigo string  `json:"codigo"`
+	Nombre string  `json:"nombre"`
+	Precio float64 `json:"precio"`
+	Stock  int     `json:"stock"`
+}
+
+// GestorProductos administra el catálogo de la ferretería.
+// El mutex protege las operaciones concurrentes.
+type GestorProductos struct {
+	mu       sync.RWMutex
+	catalogo map[string]*Producto
+}
+
+// NewGestorProductos crea un gestor con un catálogo inicializado.
+func NewGestorProductos() *GestorProductos {
+
+	return &GestorProductos{
+		catalogo: make(map[string]*Producto),
+	}
+}
+
+// RegistrarProducto agrega un producto al catálogo.
+func (g *GestorProductos) RegistrarProducto(
+	codigo string,
+	nombre string,
+	precio float64,
+) error {
+
+	// Bloquear el catálogo durante el registro.
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Comprobar si el código ya está registrado.
+	if _, existe := g.catalogo[codigo]; existe {
+		return ErrProductoExistente
+	}
+
+	// Crear y validar el producto.
+	producto, err := NewProducto(codigo, nombre, precio, 0)
+
+	if err != nil {
+		return err
+	}
+
+	// Guardar el producto en el catálogo.
+	g.catalogo[codigo] = producto
+
+	return nil
+}
+
+// ConsultarProducto busca un producto mediante su código.
+func (g *GestorProductos) ConsultarProducto(
+	codigo string,
+) (string, float64, error) {
+
+	datos, err := g.ConsultarDetalle(codigo)
+
+	if err != nil {
+		return "", 0, err
+	}
+
+	return datos.Nombre, datos.Precio, nil
+}
+
+// ConsultarDetalle devuelve los datos completos de un producto.
+// Este método será utilizado por nuestros servicios web.
+func (g *GestorProductos) ConsultarDetalle(
+	codigo string,
+) (DatosProducto, error) {
+
+	// Permitir varias consultas simultáneas.
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
+	// Buscar el producto en el catálogo.
+	producto, existe := g.catalogo[codigo]
+
+	if !existe {
+		return DatosProducto{}, ErrProductoNoEncontrado
+	}
+
+	// Devolver una copia de los datos, no el puntero interno.
+	return DatosProducto{
+		Codigo: producto.Codigo(),
+		Nombre: producto.Nombre(),
+		Precio: producto.Precio(),
+		Stock:  producto.Stock(),
+	}, nil
+}
+
+// ActualizarStock establece las existencias disponibles.
+func (g *GestorProductos) ActualizarStock(
+	codigo string,
+	cantidad int,
+) error {
+
+	// Bloquear el catálogo durante la modificación.
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Buscar el producto.
+	producto, existe := g.catalogo[codigo]
+
+	if !existe {
+		return ErrProductoNoEncontrado
+	}
+
+	// Validar y modificar el stock.
+	return producto.SetStock(cantidad)
 }
